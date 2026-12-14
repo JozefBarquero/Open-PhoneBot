@@ -235,34 +235,6 @@ cd android
 adb install -r app/build/outputs/apk/release/app-release.apk
 ```
 
-El release local se firma con el keystore de debug (`android/app/build.gradle`). Vale para probar en tu teléfono, pero no lo distribuyas: `prebuild --clean` regenera ese keystore y las actualizaciones dejarían de instalarse encima. Para distribuir, usa EAS.
-
-### Con EAS
-
-```bash
-npx eas-cli@latest login
-npx eas-cli@latest build --profile development --platform android
-npx eas-cli@latest build --profile preview --platform android
-npx eas-cli@latest build --profile production --platform android
-```
-
-| Perfil | Salida | Uso |
-|---|---|---|
-| `development` | APK con dev client | Desarrollo diario |
-| `preview` | APK release | QA y pruebas en dispositivos reales |
-| `production` | APK release | Publicación en GitHub Releases |
-
-EAS gestiona el keystore del proyecto, así que la firma se mantiene entre builds. El `versionCode` se toma de `app.json` (`android.versionCode`): súbelo antes de cada release.
-
-### Publicar en GitHub Releases
-
-1. Sube `android.versionCode` en `app.json` (de 1 a 2, por ejemplo) y haz commit.
-2. Lanza `npx eas-cli@latest build --profile production --platform android`.
-3. Crea un tag (`git tag v1.0.1 && git push origin v1.0.1`) y una release en GitHub.
-4. Adjunta el `.apk` que EAS deja descargar al terminar.
-
-Los usuarios instalan el APK manualmente y tendrán que permitir «instalar apps desconocidas» la primera vez. Tras instalar, recuerda el aviso de Android 13+ sobre los ajustes restringidos (ver [Permisos y por qué](#permisos-y-por-qué)).
-
 ---
 
 ## Privacidad
