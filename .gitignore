@@ -6,7 +6,6 @@ node_modules/
 # Expo
 .expo/
 dist/
-web-build/
 expo-env.d.ts
 
 # Native
@@ -39,3 +38,32 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+# local expo modules build output
+modules/*/android/build/
+modules/*/ios/build/
+modules/*/.gradle/
+
+# expo router generated types
+.expo/types
+
+# release secrets
+secrets/
+*.keystore
+
+# AI agent tooling (local only)
+.agents/
+.claude/
+.opencode/
+.cursor/
+.cursorrules
+.windsurf/
+.windsurfrules
+.continue/
+.aider*
+AGENTS.md
+CLAUDE.md
+GEMINI.md
+skills-lock.json
+.mcp.json
+.github/copilot-instructions.md

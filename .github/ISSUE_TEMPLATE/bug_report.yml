@@ -1,0 +1,74 @@
+name: Error
+description: Algo no funciona como debería.
+title: "[Bug]: "
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Gracias por informar. No incluyas tokens, contraseñas ni datos personales.
+
+  - type: input
+    id: version
+    attributes:
+      label: Versión de Open-PhoneBot
+      description: Aparece en Ajustes → Acerca de.
+      placeholder: "1.0.0 (1)"
+    validations:
+      required: true
+
+  - type: input
+    id: device
+    attributes:
+      label: Dispositivo y Android
+      placeholder: "Pixel 7, Android 15"
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Pasos para reproducirlo
+      placeholder: |
+        1. Crear una regla de ...
+        2. Conectar el cargador
+        3. ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Qué esperabas que ocurriera
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: Qué ocurrió realmente
+      description: Si hay un mensaje de error, pégalo aquí (sin secretos).
+    validations:
+      required: true
+
+  - type: dropdown
+    id: install
+    attributes:
+      label: Cómo instalaste la app
+      options:
+        - APK de GitHub Releases
+        - Development build (npx expo run:android)
+        - Compilada por mí
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Comprobaciones
+      options:
+        - label: He revisado que no haya una incidencia abierta con el mismo problema.
+          required: true
+        - label: He revisado la guía de batería por fabricante en Ajustes.
+          required: false

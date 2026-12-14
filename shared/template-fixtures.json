@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "cases": [
+    {
+      "name": "todas las variables",
+      "template": "{{evento}} — batería {{nivel_bateria}}% ({{cargando}}) en {{dispositivo}}",
+      "context": {
+        "evento": "Batería baja",
+        "nivel_bateria": "18",
+        "cargando": "No",
+        "dispositivo": "Pixel 8"
+      },
+      "expected": "Batería baja — batería 18% (No) en Pixel 8",
+      "unknownVariables": []
+    },
+    {
+      "name": "variable desconocida",
+      "template": "Hola {{nombre}}, evento: {{evento}}",
+      "context": { "evento": "Reinicio" },
+      "expected": "Hola , evento: Reinicio",
+      "unknownVariables": ["nombre"]
+    },
+    {
+      "name": "espacios dentro de las llaves",
+      "template": "{{  nivel_bateria  }}%",
+      "context": { "nivel_bateria": "42" },
+      "expected": "42%",
+      "unknownVariables": []
+    },
+    {
+      "name": "llaves sueltas no son variables",
+      "template": "{nada} y {{evento}}",
+      "context": { "evento": "Cargador conectado" },
+      "expected": "{nada} y Cargador conectado",
+      "unknownVariables": []
+    },
+    {
+      "name": "variable repetida",
+      "template": "{{app_name}}: {{titulo}}",
+      "context": { "app_name": "WhatsApp", "titulo": "Ana" },
+      "expected": "WhatsApp: Ana",
+      "unknownVariables": []
+    },
+    {
+      "name": "plantilla vacía",
+      "template": "",
+      "context": {},
+      "expected": "",
+      "unknownVariables": []
+    },
+    {
+      "name": "multilínea y unicode",
+      "template": "{{evento}}\nRed: {{ssid}} · 🔋 {{nivel_bateria}}%",
+      "context": { "evento": "Wi-Fi conectado", "ssid": "Casa", "nivel_bateria": "77" },
+      "expected": "Wi-Fi conectado\nRed: Casa · 🔋 77%",
+      "unknownVariables": []
+    }
+  ]
+}

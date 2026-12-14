@@ -3,23 +3,81 @@
     "name": "Open-PhoneBot",
     "slug": "Open-PhoneBot",
     "version": "1.0.0",
+    "description": "Reenvía eventos de tu Android a Telegram, ntfy, correo o webhook.",
+    "githubUrl": "https://github.com/JozefBarquero/Open-PhoneBot",
+    "platforms": [
+      "android"
+    ],
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
-    "ios": {
-      "supportsTablet": true
-    },
+    "scheme": "openphonebot",
+    "userInterfaceStyle": "automatic",
     "android": {
+      "package": "com.blunnix.openphonebot",
+      "versionCode": 1,
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#1B6C6F",
         "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "softwareKeyboardLayoutMode": "resize"
     },
-    "web": {
-      "favicon": "./assets/favicon.png"
-    }
+    "plugins": [
+      "expo-router",
+      "expo-status-bar",
+      "expo-secure-store",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "compileSdkVersion": 37,
+            "targetSdkVersion": 36,
+            "minSdkVersion": 24,
+            "usesCleartextTraffic": false
+          }
+        }
+      ],
+      "./modules/phonebot-core/plugin/withPhoneBotSecurity",
+      "expo-font",
+      "./modules/phonebot-core/plugin/withPhoneBotPackaging",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#F6FAFA",
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 200,
+          "resizeMode": "contain",
+          "dark": {
+            "image": "./assets/splash-icon-dark.png",
+            "backgroundColor": "#0E1515"
+          }
+        }
+      ],
+      [
+        "expo-localization",
+        {
+          "supportedLocales": {
+            "ios": [
+              "es",
+              "en"
+            ],
+            "android": [
+              "es",
+              "en"
+            ]
+          }
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true
+    },
+    "extra": {
+      "eas": {
+        "projectId": "a1ef50b0-3877-4b36-8f97-d14cef438992"
+      }
+    },
+    "owner": "blunnix"
   }
 }

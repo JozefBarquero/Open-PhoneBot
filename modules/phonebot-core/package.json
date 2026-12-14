@@ -1,0 +1,8 @@
+{
+  "name": "phonebot-core",
+  "version": "0.1.0",
+  "description": "Native Android event monitoring and dispatch engine for Open-PhoneBot",
+  "main": "index.ts",
+  "private": true,
+  "license": "MIT"
+}

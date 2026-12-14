@@ -1,0 +1,56 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'com.blunnix.phonebot'
+version = '0.1.0'
+
+android {
+  namespace "com.blunnix.phonebot"
+  defaultConfig {
+    versionCode 1
+    versionName "0.1.0"
+    consumerProguardFiles "consumer-rules.pro"
+  }
+  lintOptions {
+    abortOnError false
+  }
+
+  testOptions {
+    unitTests.all {
+      // The template fixtures are shared with the TypeScript preview.
+      systemProperty "phonebot.fixtures", rootProject.file("../shared/template-fixtures.json").absolutePath
+    }
+  }
+
+  // android-mail and android-activation ship the same license files.
+  packaging {
+    resources {
+      excludes += [
+        "META-INF/LICENSE.md",
+        "META-INF/LICENSE.txt",
+        "META-INF/NOTICE.md",
+        "META-INF/NOTICE.txt"
+      ]
+    }
+  }
+}
+
+dependencies {
+  // Retry queue that survives process death.
+  implementation "androidx.work:work-runtime-ktx:2.12.0"
+
+  // Encrypted storage for bot tokens and SMTP passwords.
+  implementation "androidx.security:security-crypto:1.1.0"
+
+  // SMTP. Jakarta Mail 2.x is not reliable on Android; android-mail is the
+  // maintained javax-based port.
+  implementation "com.sun.mail:android-mail:1.6.8"
+  implementation "com.sun.mail:android-activation:1.6.8"
+
+  testImplementation "junit:junit:4.13.2"
+  // Real org.json implementation; the android.jar stubs throw in unit tests.
+  testImplementation "org.json:json:20240303"
+  testImplementation "com.squareup.okhttp3:mockwebserver:4.12.0"
+}
