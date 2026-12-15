@@ -227,13 +227,14 @@ Si ya tienes el development build instalado y solo cambiaste JS/TS:
 npx expo start --dev-client
 ```
 
-Para generar un APK de release en local:
+Para generar un APK de release firmado en local necesitas el keystore del proyecto en `secrets/` (no se versiona):
 
 ```bash
-cd android
-./gradlew :app:assembleRelease
-adb install -r app/build/outputs/apk/release/app-release.apk
+bash scripts/build-release-apk.sh
+adb install -r android/app/build/outputs/apk/release/app-release.apk
 ```
+
+El proceso de firma, publicación y verificación está en [`docs/firma-y-release.md`](docs/firma-y-release.md).
 
 ---
 
