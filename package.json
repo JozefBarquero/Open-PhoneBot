@@ -67,7 +67,8 @@
     "security:check": "node scripts/check-security-config.cjs",
     "typecheck": "tsc --noEmit",
     "lint": "expo lint",
-    "test": "jest"
+    "test": "jest",
+    "version:bump": "node scripts/bump-version.cjs"
   },
   "private": true
 }
