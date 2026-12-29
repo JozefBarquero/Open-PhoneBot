@@ -6,7 +6,17 @@ on:
       - main
   pull_request:
   workflow_dispatch:
+    inputs:
+      ref:
+        description: 'Ref to verify (branch or tag); defaults to the current ref'
+        required: false
+        type: string
   workflow_call:
+    inputs:
+      ref:
+        description: 'Ref to verify; defaults to the caller ref'
+        required: false
+        type: string
 
 concurrency:
   group: verify-${{ github.ref }}
@@ -25,6 +35,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
+          ref: ${{ inputs.ref || github.ref }}
           persist-credentials: false
 
       - name: Set up Node.js

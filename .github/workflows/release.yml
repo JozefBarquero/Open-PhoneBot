@@ -22,6 +22,8 @@ jobs:
   verify:
     name: Verify
     uses: ./.github/workflows/verify.yml
+    with:
+      ref: ${{ inputs.tag || github.ref }}
 
   release:
     name: Build APK and publish GitHub release
@@ -96,6 +98,12 @@ jobs:
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           set -euo pipefail
+          for name in ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD; do
+            if [ -z "${!name:-}" ]; then
+              echo "::error::Missing GitHub secret: $name" >&2
+              exit 1
+            fi
+          done
           umask 077
           trap 'rm -f secrets/release.keystore' EXIT
           mkdir -p secrets
@@ -113,6 +121,10 @@ jobs:
           ANDROID_CERT_SHA256: ${{ vars.ANDROID_CERT_SHA256 }}
         run: |
           set -euo pipefail
+          if [ -z "${ANDROID_CERT_SHA256:-}" ]; then
+            echo "::error::Missing repository variable: ANDROID_CERT_SHA256" >&2
+            exit 1
+          fi
           APK="android/app/build/outputs/apk/release/app-release.apk"
           SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-$HOME/Android/Sdk}}"
           APKSIGNER="$(ls -d "$SDK"/build-tools/*/apksigner | sort -V | tail -n 1)"
