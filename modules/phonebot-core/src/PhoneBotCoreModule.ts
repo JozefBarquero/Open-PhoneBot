@@ -58,6 +58,9 @@ declare class PhoneBotCoreModule extends NativeModule<PhoneBotCoreModuleEvents> 
   getLog(id: string): Promise<LogEntry | null>;
   getLogs(query: LogsQuery): Promise<LogsPage>;
   clearLogs(): Promise<void>;
+
+  /** Copies text to the clipboard marked as sensitive (Android 13+). */
+  copySensitiveText(text: string): Promise<void>;
 }
 
 export default requireNativeModule<PhoneBotCoreModule>('PhoneBotCore');

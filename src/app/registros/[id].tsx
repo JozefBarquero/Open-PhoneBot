@@ -1,4 +1,3 @@
-import * as Clipboard from 'expo-clipboard';
 import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
@@ -126,7 +125,7 @@ export default function LogDetailScreen() {
       entry.renderedPreview,
     ].filter((line) => line !== null);
 
-    await Clipboard.setStringAsync(lines.join('\n'));
+    await PhoneBot.copySensitiveText(lines.join('\n'));
     setSnackbar(t('logs.detail.copySuccess'));
   }
 

@@ -445,7 +445,7 @@ export const en: TranslationCatalog = {
   /* Privacy --------------------------------------------------------------- */
   'privacy.read.title': 'What the app reads',
   'privacy.read.body':
-    'Only the events you enable: battery level, charger connection, Wi-Fi network name, phone boot and notifications from the apps you choose. You can disable each rule separately.',
+    'Only the events you enable: battery level, charger connection, Wi-Fi network name, phone boot and notifications from the apps you choose (Android delivers every notification to the service and the app immediately discards unselected apps). You can disable each rule separately.',
   'privacy.notRead.title': 'What it never reads',
   'privacy.notRead.body':
     'It does not read SMS, does not access the call log, does not use the accessibility service and does not enumerate every installed app. The app selector only sees apps with a launcher icon.',
@@ -454,7 +454,7 @@ export const en: TranslationCatalog = {
     'Only to the destinations you configure: your Telegram bot, your ntfy server, your SMTP account or your webhook URL. There are no Open-PhoneBot servers in between, and the app requires HTTPS for ntfy and webhooks.',
   'privacy.credentials.title': 'How credentials are stored',
   'privacy.credentials.body':
-    'Tokens and passwords are stored encrypted with the Android Keystore and are never sent back to the interface. Messages and destination configuration are also stored encrypted. Export hides secrets and webhook URLs.',
+    'Tokens and passwords are stored encrypted with the Android Keystore and are never sent back to the interface. Messages and destination configuration are also stored encrypted. Export hides secrets, webhook URLs, chat IDs, email addresses and Wi-Fi names.',
   'privacy.logs.title': 'Logs',
   'privacy.logs.body':
     'Each delivery stores the full message encrypted so it can be retried, plus a 200-character preview with secrets hidden. You can clear the history from Advanced.',
@@ -469,10 +469,10 @@ export const en: TranslationCatalog = {
   'advanced.version': 'Version',
   'advanced.data.title': 'Data',
   'advanced.data.description':
-    'The export includes rules, destinations and templates. Dedicated secrets, webhook URLs, ntfy topics and sensitive headers are hidden; the rest may contain personal data, such as email addresses.',
+    'The export includes rules, destinations and templates. Dedicated secrets, webhook URLs, ntfy topics, sensitive headers, chat IDs, email addresses and Wi-Fi names are hidden; the rest may contain personal data.',
   'advanced.export': 'Copy configuration (JSON)',
   'advanced.exportSuccess':
-    'Configuration copied. Webhook URLs, ntfy topics and sensitive headers were hidden.',
+    'Configuration copied. Webhook URLs, ntfy topics, sensitive headers, chat IDs, email addresses and Wi-Fi names were hidden.',
   'advanced.exportError': 'Could not export.',
   'advanced.clearLogs': 'Clear delivery logs',
   'advanced.clearLogsSuccess': 'Logs cleared.',

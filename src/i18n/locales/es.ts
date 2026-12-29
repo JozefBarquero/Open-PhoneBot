@@ -449,7 +449,7 @@ export const es = {
   /* Privacy --------------------------------------------------------------- */
   'privacy.read.title': 'Qué lee la app',
   'privacy.read.body':
-    'Solo los eventos que tú actives: nivel de batería, conexión del cargador, nombre de la red Wi-Fi, arranque del teléfono y las notificaciones de las apps que elijas. Puedes desactivar cada regla por separado.',
+    'Solo los eventos que tú actives: nivel de batería, conexión del cargador, nombre de la red Wi-Fi, arranque del teléfono y las notificaciones de las apps que elijas (Android entrega todas al servicio y la app descarta de inmediato las no seleccionadas). Puedes desactivar cada regla por separado.',
   'privacy.notRead.title': 'Qué no lee nunca',
   'privacy.notRead.body':
     'No lee SMS, no accede al registro de llamadas, no usa el servicio de accesibilidad y no enumera todas las apps instaladas. El selector de apps solo ve las que tienen icono en el lanzador.',
@@ -458,7 +458,7 @@ export const es = {
     'Solo a los destinos que configures: tu bot de Telegram, tu servidor ntfy, tu cuenta SMTP o la URL de tu webhook. No hay servidores de Open-PhoneBot en medio y la app exige HTTPS para ntfy y webhooks.',
   'privacy.credentials.title': 'Cómo se guardan las credenciales',
   'privacy.credentials.body':
-    'Los tokens y contraseñas se guardan cifrados con el Keystore de Android y nunca se envían de vuelta a la interfaz. Los mensajes y la configuración de destinos también se guardan cifrados. La exportación oculta los secretos y las URLs de webhook.',
+    'Los tokens y contraseñas se guardan cifrados con el Keystore de Android y nunca se envían de vuelta a la interfaz. Los mensajes y la configuración de destinos también se guardan cifrados. La exportación oculta los secretos, las URLs de webhook, los chat IDs, los correos y los nombres de Wi-Fi.',
   'privacy.logs.title': 'Registros',
   'privacy.logs.body':
     'Cada envío guarda el mensaje completo cifrado para poder reintentarlo y una vista previa de 200 caracteres con secretos ocultos. Puedes borrar el historial desde Avanzado.',
@@ -473,10 +473,10 @@ export const es = {
   'advanced.version': 'Versión',
   'advanced.data.title': 'Datos',
   'advanced.data.description':
-    'La exportación incluye reglas, destinos y plantillas. Los secretos dedicados, las URLs de webhook, los temas ntfy y las cabeceras sensibles se ocultan; el resto puede contener datos personales, como direcciones de correo.',
+    'La exportación incluye reglas, destinos y plantillas. Los secretos dedicados, las URLs de webhook, los temas ntfy, las cabeceras sensibles, los chat IDs, los correos y los nombres de Wi-Fi se ocultan; el resto puede contener datos personales.',
   'advanced.export': 'Copiar configuración (JSON)',
   'advanced.exportSuccess':
-    'Configuración copiada. Se ocultaron URLs de webhook, temas ntfy y cabeceras sensibles.',
+    'Configuración copiada. Se ocultaron URLs de webhook, temas ntfy, cabeceras sensibles, chat IDs, correos y nombres de Wi-Fi.',
   'advanced.exportError': 'No se pudo exportar.',
   'advanced.clearLogs': 'Borrar registros de envío',
   'advanced.clearLogsSuccess': 'Registros borrados.',

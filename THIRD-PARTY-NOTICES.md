@@ -1,13 +1,13 @@
-# Avisos de terceros
+# Third-Party Notices
 
-Open-PhoneBot se distribuye bajo la licencia MIT. Además incluye las siguientes
-bibliotecas de terceros, cada una bajo su propia licencia.
+Open-PhoneBot is distributed under the MIT license. It also includes the following
+third-party libraries, each under its own license.
 
-Este archivo se genera a partir de las dependencias de producción de `package.json`.
-Los textos completos de las licencias están en el directorio `node_modules` de cada
-paquete y en sus repositorios.
+This file is generated from the production dependencies in `package.json`.
+Full license texts are in each package's `node_modules` directory and in their
+repositories.
 
-## Dependencias de JavaScript / React Native
+## JavaScript / React Native dependencies
 
 ### (BSD-3-Clause OR GPL-2.0)
 
@@ -758,18 +758,17 @@ paquete y en sus repositorios.
 - `big-integer@1.6.52` — https://github.com/peterolson/BigInteger.js
 - `stream-buffers@2.2.0` — https://github.com/samcday/node-stream-buffer
 
-## Dependencias nativas de Android
+## Native Android dependencies
 
-| Dependencia | Versión | Licencia |
+| Dependency | Version | License |
 |---|---|---|
 | AndroidX WorkManager (`androidx.work:work-runtime-ktx`) | 2.12.0 | Apache-2.0 |
-| AndroidX Security Crypto (`androidx.security:security-crypto`) | 1.1.0 | Apache-2.0 |
-| Jakarta Mail para Android (`com.sun.mail:android-mail`) | 1.6.8 | CDDL-1.0 / GPL-2.0 con Classpath Exception |
-| Jakarta Activation para Android (`com.sun.mail:android-activation`) | 1.6.8 | CDDL-1.0 / GPL-2.0 con Classpath Exception |
+| Jakarta Mail for Android (`com.sun.mail:android-mail`) | 1.6.8 | CDDL-1.0 / GPL-2.0 with Classpath Exception |
+| Jakarta Activation for Android (`com.sun.mail:android-activation`) | 1.6.8 | CDDL-1.0 / GPL-2.0 with Classpath Exception |
 | Kotlin Standard Library | 2.2.x | Apache-2.0 |
 
-Las dependencias de test (`JUnit`, `MockWebServer`, `json`) no se incluyen en el APK.
+Test dependencies (`JUnit`, `MockWebServer`, `json`) are not included in the APK.
 
-## Licencia del proyecto
+## Project license
 
-MIT © 2026 Jozef Barquero (Blunnix). Consulta [LICENSE](LICENSE).
+MIT © 2026 Jozef Barquero (Blunnix). See [LICENSE](LICENSE).

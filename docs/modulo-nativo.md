@@ -1,26 +1,26 @@
-# API del módulo nativo `PhoneBotCore`
+# Native module API `PhoneBotCore`
 
-Módulo Expo local (`modules/phonebot-core`) que expone el núcleo Kotlin a TypeScript. Solo Android.
+Local Expo module (`modules/phonebot-core`) that exposes the Kotlin core to TypeScript. Android only.
 
 ```ts
 import { PhoneBot } from '@/core/native/phonebot';
 ```
 
-Todos los métodos son `async`. Los errores nativos llegan como promesas rechazadas con un mensaje en el idioma activo; los errores de validación de la configuración usan `IllegalArgumentException`.
+All methods are `async`. Native errors arrive as rejected promises with a message in the active language; configuration validation errors use `IllegalArgumentException`.
 
-Compatibilidad: Android 7.0 (API 24)+, New Architecture obligatoria (React Native 0.88). Requiere un development build; no existe en Expo Go.
+Compatibility: Android 7.0 (API 24)+, mandatory New Architecture (React Native 0.88). Requires a development build; it does not exist in Expo Go.
 
 ---
 
-## Configuración
+## Configuration
 
 ### `setLanguage(language: NativeLanguage): Promise<void>`
 
-Persiste `'es'` o `'en'` para la notificación del servicio y los workers que corren sin JavaScript. Actualiza el canal de notificación y la notificación persistente si el servicio está en marcha.
+Persists `'es'` or `'en'` for the service notification and workers that run without JavaScript. Updates the notification channel and the persistent notification if the service is running.
 
 ### `getConfig(): Promise<ConfigSnapshot>`
 
-Devuelve reglas, destinos y plantillas desde SQLite. Es la única fuente de verdad: la UI hidrata su store con este snapshot tras cada mutación.
+Returns rules, destinations and templates from SQLite. It is the single source of truth: the UI hydrates its store with this snapshot after every mutation.
 
 ```ts
 type ConfigSnapshot = {
@@ -33,78 +33,82 @@ type ConfigSnapshot = {
 
 ### `createId(): Promise<string>`
 
-UUID v4 generado en Kotlin. Se usa para reglas, destinos y plantillas nuevas.
+UUID v4 generated in Kotlin. Used for new rules, destinations and templates.
 
 ### `saveRule(rule: Rule): Promise<void>`
 
-Crea o actualiza una regla. `updatedAt` lo sobrescribe el módulo; `createdAt`, `lastFiredAt` y el estado interno de histeresis se conservan si la regla ya existía. Si `enabled` es `true`, arranca el servicio de monitoreo.
+Creates or updates a rule. `updatedAt` is overwritten by the module; `createdAt`, `lastFiredAt` and the internal hysteresis state are preserved if the rule already existed. If `enabled` is `true`, starts the monitoring service.
 
-Errores: falta `id` o `triggerType`.
+Errors: missing `id` or `triggerType`.
 
 ### `deleteRule(id: string): Promise<void>`
 
-Borra la regla. No borra las plantillas ni los destinos asociados.
+Deletes the rule. Does not delete associated templates or destinations.
 
 ### `setRuleEnabled(id: string, enabled: boolean): Promise<void>`
 
-Activa o desactiva sin tocar el resto. Activar arranca el servicio.
+Enables or disables the rule without touching anything else. Enabling starts the service.
 
 ### `saveTarget(target: Target): Promise<void>`
 
-Crea o actualiza un destino. El campo `hasSecret` del payload se ignora; el módulo lo calcula desde el almacén cifrado.
+Creates or updates a destination. The `hasSecret` field in the payload is ignored; the module computes it from the encrypted store.
+
+Errors: missing `id` or `type`.
 
 ### `deleteTarget(id: string): Promise<void>`
 
-Borra el destino, sus credenciales y las filas de outbox pendientes que le apuntaban.
+Deletes the destination, its credentials and the outbox rows pointing to it.
 
 ### `setTargetEnabled(id: string, enabled: boolean): Promise<void>`
 
-Activa o desactiva un destino. Los envíos a un destino desactivado se marcan como `dead` sin llamar a la red.
+Enables or disables a destination. Deliveries to a disabled destination are marked `dead` without calling the network.
 
 ### `saveTemplate(template: Template): Promise<void>`
 
-Crea o actualiza una plantilla. `variables` es informativo; el renderizador trabaja sobre `body`.
+Creates or updates a template. `variables` is informational; the renderer works on `body`.
+
+Errors: missing `id`.
 
 ### `deleteTemplate(id: string): Promise<void>`
 
-Borra la plantilla.
+Deletes the template.
 
 ---
 
-## Credenciales
+## Credentials
 
-Los secretos se guardan en `EncryptedSharedPreferences` (AES256-GCM con clave del Keystore) y **nunca** se devuelven a JavaScript.
+Secrets are stored encrypted with AES-256-GCM in the app's own preferences using an Android Keystore key and are **never** returned to JavaScript.
 
 ### `setSecret(targetId: string, field: SecretField, value: string): Promise<void>`
 
-Guarda o actualiza una credencial. Un `value` vacío borra la credencial existente.
+Stores or updates a credential. An empty `value` deletes the existing credential.
 
 ```ts
 type SecretField = 'token' | 'password' | 'authorization';
 ```
 
-| Tipo de destino | Campo |
+| Destination type | Field |
 |---|---|
 | `telegram` | `token` |
-| `ntfy` | `token` (opcional) |
+| `ntfy` | `token` (optional) |
 | `smtp` | `password` |
-| `webhook` | `authorization` (opcional) |
+| `webhook` | `authorization` (optional) |
 
 ### `hasSecret(targetId: string, field: SecretField): Promise<boolean>`
 
-Indica si existe una credencial. Es la única lectura posible.
+Reports whether a credential exists. It is the only possible read.
 
 ---
 
-## Monitoreo y permisos
+## Monitoring and permissions
 
 ### `startMonitoring(): Promise<ServiceState>`
 
-Arranca el foreground service (`specialUse`). Devuelve el estado inmediatamente después de la llamada; comprueba `running` porque Android 12+ puede rechazar el arranque en segundo plano.
+Starts the foreground service (`specialUse`). Startup is asynchronous: `running` reflects the real state of the service process and may still be `false` right after the call (Android 12+ can also reject a background start).
 
 ### `stopMonitoring(): Promise<ServiceState>`
 
-Detiene el servicio. Las reglas siguen guardadas y el servicio volverá a arrancar cuando la app se abra o un receptor de cargador/arranque lo reactive.
+Stops the service. Rules remain saved; the service starts again when a rule is saved or enabled, or when a charger/boot receiver reactivates it.
 
 ### `getServiceState(): Promise<ServiceState>`
 
@@ -112,7 +116,7 @@ Detiene el servicio. Las reglas siguen guardadas y el servicio volverá a arranc
 type ServiceState = {
   running: boolean;
   startedAt: string | null;      // ISO 8601
-  lastHeartbeatAt: string | null; // ISO 8601, cada 15 min
+  lastHeartbeatAt: string | null; // ISO 8601, every 15 min
   manufacturer: string;           // Build.MANUFACTURER
 };
 ```
@@ -128,7 +132,7 @@ type PermissionState = {
 };
 ```
 
-`nearbyWifi` comprueba `NEARBY_WIFI_DEVICES` en Android 13+ y `ACCESS_FINE_LOCATION` por debajo.
+`nearbyWifi` checks `NEARBY_WIFI_DEVICES` on Android 13+ and `ACCESS_FINE_LOCATION` below that.
 
 ### `openSystemSettings(target: SystemSettingsTarget): Promise<void>`
 
@@ -141,20 +145,20 @@ type SystemSettingsTarget =
   | 'wifi';
 ```
 
-Abre la pantalla de ajustes correspondiente. Lanza si la actividad no existe en el dispositivo.
+Opens the corresponding settings screen. Throws if the activity does not exist on the device.
 
 ---
 
-## Envíos
+## Deliveries
 
 ### `testTarget(targetId: string): Promise<TestTargetResult>`
 
-Envía un mensaje de prueba real, sin pasar por la outbox ni por las reglas. No escribe en el registro de entregas.
+Sends a real test message, bypassing the outbox and rules. Does not write to the delivery log.
 
 ```ts
 type TestTargetResult = {
   ok: boolean;
-  httpStatus: number | null; // null en SMTP
+  httpStatus: number | null; // null for SMTP
   latencyMs: number;
   errorMessage: string | null;
 };
@@ -162,14 +166,14 @@ type TestTargetResult = {
 
 ### `retryDelivery(logId: string): Promise<TestTargetResult>`
 
-Reencola el payload exacto de un envío anterior y lo intenta de inmediato. Crea una fila nueva en el registro; la original no se modifica. Lanza si el registro no existe o no tiene payload.
+Re-enqueues the exact payload of a previous delivery and attempts it immediately. Creates a new row in the log; the original is not modified. Throws if the log entry does not exist or is missing its destination or payload.
 
 ### `getLogs(query: LogsQuery): Promise<LogsPage>`
 
 ```ts
 type LogsQuery = {
   limit: number;            // 1..200
-  cursor?: string | null;   // createdAt del último registro de la página anterior
+  cursor?: string | null;   // opaque token returned as nextCursor
   status?: DeliveryStatus | null;
   ruleId?: string | null;
 };
@@ -177,19 +181,23 @@ type LogsQuery = {
 type LogsPage = { entries: LogEntry[]; nextCursor: string | null };
 ```
 
-`nextCursor` es `null` cuando no quedan páginas.
+`nextCursor` is `null` when the page has fewer than `limit` entries.
 
 ### `getLog(id: string): Promise<LogEntry | null>`
 
-Devuelve un registro concreto o `null` si ya no existe (por ejemplo, tras borrar el historial).
+Returns a specific log entry or `null` if it no longer exists (for example, after clearing the log).
 
 ### `clearLogs(): Promise<void>`
 
-Borra todo el historial de entregas.
+Clears the entire delivery log.
+
+### `copySensitiveText(text: string): Promise<void>`
+
+Copies text to the clipboard marked as sensitive (`ClipDescription.EXTRA_IS_SENSITIVE` on Android 13+), so the system does not show it in the preview.
 
 ### `getInstalledApps(): Promise<InstalledApp[]>`
 
-Apps con icono en el lanzador, ordenadas por nombre. La visibilidad está acotada por el bloque `<queries>` del manifiesto; **no** se usa `QUERY_ALL_PACKAGES`.
+Apps with a launcher icon, sorted by name. Visibility is scoped by the manifest's `<queries>` block; `QUERY_ALL_PACKAGES` is **not** used.
 
 ```ts
 type InstalledApp = { packageName: string; label: string };
@@ -197,16 +205,16 @@ type InstalledApp = { packageName: string; label: string };
 
 ---
 
-## Eventos
+## Events
 
-Se declaran cuatro, pero solo dos se emiten hoy:
+Four are declared, but only two are emitted today:
 
-| Evento | ¿Se emite? | Payload | Cuándo |
+| Event | Emitted? | Payload | When |
 |---|---|---|---|
-| `onEventDetected` | Sí | `DetectedEvent` | Nada más detectar un evento, antes de evaluar reglas |
-| `onDeliveryFinished` | Sí | `DeliveryResult` | Tras cada intento de entrega (incluidos los fallidos) |
-| `onServiceStateChanged` | No (reservado) | `ServiceState` | — |
-| `onPermissionChanged` | No (reservado) | `PermissionState` | — |
+| `onEventDetected` | Yes | `DetectedEvent` | As soon as an applicable event is detected (for notifications, only after passing the allowed apps list), before evaluating rules |
+| `onDeliveryFinished` | Yes | `DeliveryResult` | After every delivery attempt from the outbox (including failures and manual retries); `testTarget` does not emit it |
+| `onServiceStateChanged` | No (reserved) | `ServiceState` | — |
+| `onPermissionChanged` | No (reserved) | `PermissionState` | — |
 
 ```ts
 type DetectedEvent = {
@@ -230,9 +238,9 @@ type DeliveryResult = {
 };
 ```
 
-Los eventos solo se reenvían mientras haya al menos un listener en JS (`OnStartObserving`/`OnStopObserving`); con la app cerrada no hay puente y no se toca ningún contexto React destruido.
+Events are only forwarded while at least one JS listener is attached (`OnStartObserving`/`OnStopObserving`); with the app closed there is no bridge and no destroyed React context is touched.
 
-Ejemplo de suscripción:
+Subscription example:
 
 ```ts
 import { useEffect } from 'react';
@@ -248,7 +256,7 @@ function useDeliveries(onDelivery: (result: DeliveryResult) => void) {
 
 ---
 
-## Tipos principales
+## Main types
 
 ```ts
 type TriggerType =
@@ -260,13 +268,12 @@ type TriggerType =
 type DeliveryStatus = 'pending' | 'sending' | 'sent' | 'failed' | 'dead';
 ```
 
-El contrato completo, con las configuraciones por disparador y por canal, vive en `modules/phonebot-core/src/PhoneBotCore.types.ts` y es la referencia que consumen tanto la app como el módulo.
+The full contract, including per-trigger and per-channel configurations, lives in `modules/phonebot-core/src/PhoneBotCore.types.ts` and is the reference consumed by both the app and the module.
 
 ---
 
-## Notas de comportamiento
+## Behavior notes
 
-- **Secretos**: no hay `getSecret`. La UI solo sabe si existe.
-- **Reintentos**: la outbox usa backoff 30 s → 2 min → 10 min → 30 min → 2 h → 6 h (6 intentos). Un 4xx distinto de 408/429 no se reintenta.
-- **Límites**: Telegram y ntfy recortan a 4096 caracteres, Discord a 2000 y Slack a 4000. El preview de la app avisa antes.
-- **Desfase de reloj**: los timestamps son ISO 8601 en UTC generados en el dispositivo.
+- **Retries**: the outbox uses backoff 30 s → 2 min → 10 min → 30 min → 2 h → 6 h (6 attempts). A 4xx other than 408/429 is not retried.
+- **Limits**: the app preview warns starting at 4096 characters (Telegram, ntfy), 4000 (Slack), 2000 (Discord), 8000 (generic webhook) and 100,000 (SMTP). Native delivery only truncates Telegram and ntfy to 4096, Discord to 2000 and Slack to 4000.
+- **Clock skew**: timestamps exposed by the API are ISO 8601 in UTC generated on the device; the `getLogs` cursor is opaque.

@@ -2,10 +2,13 @@ package com.blunnix.phonebot.runtime
 
 import android.content.Context
 import android.util.Log
+import com.blunnix.phonebot.db.PhoneBotDatabase
+import com.blunnix.phonebot.db.RuleDao
 import com.blunnix.phonebot.engine.DispatchEngine
 import com.blunnix.phonebot.engine.TriggerEvent
 import com.blunnix.phonebot.engine.TriggerTypes
 import com.blunnix.phonebot.service.RuntimeState
+import com.blunnix.phonebot.util.Json
 import com.blunnix.phonebot.util.NativeStrings
 import com.blunnix.phonebot.util.NativeText
 import com.blunnix.phonebot.util.Time
@@ -68,6 +71,9 @@ object PhoneBotRuntime {
     ongoing: Boolean,
     key: String
   ) {
+    if (!isSelectedPackage(context, packageName)) {
+      return
+    }
     if (isDuplicate(key, title, body)) {
       return
     }
@@ -85,6 +91,25 @@ object PhoneBotRuntime {
         )
       )
     )
+  }
+
+  /**
+   * Fail-closed package allowlist check before any payload is emitted to JS or
+   * processed by the dispatch pipeline. Android delivers every notification to
+   * the listener, but only packages referenced by an enabled notification rule
+   * should ever leave this method.
+   */
+  private fun isSelectedPackage(context: Context, packageName: String): Boolean {
+    return try {
+      val db = PhoneBotDatabase.get(context).readableDatabase
+      val rules = RuleDao.enabledByTrigger(db, TriggerTypes.NOTIFICATION)
+      rules.any { rule ->
+        val config = Json.decodeObject(rule.triggerConfig)
+        Json.stringList(config, "packageNames").contains(packageName)
+      }
+    } catch (exception: Exception) {
+      false
+    }
   }
 
   /**

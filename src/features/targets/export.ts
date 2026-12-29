@@ -1,7 +1,10 @@
 import type {
   ConfigSnapshot,
   NtfyConfig,
+  Rule,
+  SmtpConfig,
   Target,
+  TelegramConfig,
   WebhookConfig,
 } from '@/core/native/phonebot';
 
@@ -11,15 +14,32 @@ import type {
  *
  * Dedicated secrets already live in the native secret store and are never part
  * of `getConfig()`. This handles the values that are credentials in disguise:
- * Slack/Discord webhook URLs, ntfy topics and custom auth headers.
+ * Slack/Discord webhook URLs, ntfy topics, custom auth headers, Telegram chat
+ * IDs and SMTP email addresses. Header sanitization is fail-closed: only known
+ * safe headers are exported unmodified.
  */
 
-const SECRET_HEADER = /^(authorization|cookie|set-cookie|x-api-key|api-key|x-auth-token)$/i;
+const SAFE_HEADER = /^(accept|accept-language|content-type|user-agent|x-requested-with)$/i;
 
 export function sanitizeConfigSnapshot(snapshot: ConfigSnapshot): ConfigSnapshot {
   return {
     ...snapshot,
+    rules: snapshot.rules.map(sanitizeRule),
     targets: snapshot.targets.map(sanitizeTarget),
+  };
+}
+
+function sanitizeRule(rule: Rule): Rule {
+  if (rule.triggerType !== 'wifi_connected' && rule.triggerType !== 'wifi_disconnected') {
+    return rule;
+  }
+  const config = rule.triggerConfig as Record<string, unknown>;
+  if (!('ssid' in config)) {
+    return rule;
+  }
+  return {
+    ...rule,
+    triggerConfig: { ...config, ssid: '***' } as Rule['triggerConfig'],
   };
 }
 
@@ -40,7 +60,25 @@ function sanitizeTarget(target: Target): Target {
     const config = target.config as NtfyConfig;
     return {
       ...target,
-      config: { ...config, topic: '***' },
+      config: { ...config, topic: '***', serverUrl: redactUrl(config.serverUrl) },
+    };
+  }
+
+  if (target.type === 'telegram') {
+    const config = target.config as TelegramConfig;
+    return { ...target, config: { ...config, chatId: '***' } };
+  }
+
+  if (target.type === 'smtp') {
+    const config = target.config as SmtpConfig;
+    return {
+      ...target,
+      config: {
+        ...config,
+        username: '***',
+        from: '***',
+        to: config.to.map(() => '***'),
+      },
     };
   }
 
@@ -51,7 +89,7 @@ function redactHeaders(headers: Record<string, string> | undefined): Record<stri
   return Object.fromEntries(
     Object.entries(headers ?? {}).map(([key, value]) => [
       key,
-      SECRET_HEADER.test(key) ? '***' : value,
+      SAFE_HEADER.test(key) ? value : '***',
     ]),
   );
 }
@@ -59,11 +97,9 @@ function redactHeaders(headers: Record<string, string> | undefined): Record<stri
 function redactUrl(raw: string): string {
   try {
     const url = new URL(raw);
-    const parts = url.pathname.split('/');
-    if (parts.length > 1) {
-      parts[parts.length - 1] = '***';
-    }
-    return `${url.origin}${parts.join('/')}${url.search ? '?***' : ''}`;
+    // `origin` strips userinfo; redact the whole path and query string.
+    const path = url.pathname && url.pathname !== '/' ? '/***' : '';
+    return `${url.origin}${path}${url.search ? '?***' : ''}`;
   } catch {
     return '***';
   }
