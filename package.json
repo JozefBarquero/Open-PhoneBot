@@ -1,6 +1,6 @@
 {
   "name": "open-phonebot",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Reenvía eventos de tu Android a Telegram, ntfy, correo o webhook.",
   "author": "Jozef Barquero (Blunnix) (https://blunnix.com)",
   "license": "MIT",

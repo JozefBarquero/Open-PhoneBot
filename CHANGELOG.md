@@ -5,7 +5,7 @@ All notable changes to Open-PhoneBot are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project uses
 [semantic versioning](https://semver.org/).
 
-## [Unreleased]
+## [1.0.1] - 2026-12-29
 
 ### Security
 
@@ -41,4 +41,5 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   SHA-256 checksum.
 - Tag-triggered release workflow that verifies, builds and publishes the APK.
 
+[1.0.1]: https://github.com/JozefBarquero/Open-PhoneBot/releases/tag/v1.0.1
 [1.0.0]: https://github.com/JozefBarquero/Open-PhoneBot/releases/tag/v1.0.0
