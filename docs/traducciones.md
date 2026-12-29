@@ -1,27 +1,29 @@
-# Traducciones
+# Translations
 
-Open-PhoneBot usa un catálogo propio, sin librería de i18n en tiempo de ejecución. Cada idioma es un archivo TypeScript con claves planas y el español es la fuente de verdad.
+Open-PhoneBot uses its own catalog, with no runtime i18n library. Each language is a TypeScript file with flat keys, and Spanish is the source of truth.
 
 ```
 src/i18n/
-  locales/es.ts       # catálogo canónico
-  locales/en.ts       # inglés, tipado contra es.ts
-  languages.ts        # idiomas disponibles
-  translate.ts        # interpolación y fallback
-  useTranslation.ts   # hook de React
+  locales/es.ts       # canonical catalog
+  locales/en.ts       # English, typed against es.ts
+  types.ts            # language and catalog types
+  languages.ts        # available languages
+  translate.ts        # interpolation and fallback
+  device.ts           # detects the system language
+  useTranslation.ts   # React hook
 ```
 
-## Cómo añadir un idioma
+## How to add a language
 
-1. Copia `src/i18n/locales/es.ts` a `src/i18n/locales/<código>.ts`, por ejemplo `fr.ts`.
-2. Traduce **solo los valores**. No cambies las claves, los placeholders `{...}` ni las claves de las variables de plantilla (`{{evento}}`, `{{ssid}}`…).
-3. Añade el idioma a `src/i18n/types.ts`:
+1. Copy `src/i18n/locales/es.ts` to `src/i18n/locales/<code>.ts`, for example `fr.ts`.
+2. Translate **only the values**. Do not change the keys, `{...}` placeholders or template variable keys (`{{evento}}`, `{{ssid}}`…).
+3. Add the language to `src/i18n/types.ts`:
 
    ```ts
    export type Language = 'es' | 'en' | 'fr';
    ```
 
-4. Regístralo en `src/i18n/languages.ts`:
+4. Register it in `src/i18n/languages.ts`:
 
    ```ts
    import { fr } from './locales/fr';
@@ -33,46 +35,46 @@ src/i18n/
    ];
    ```
 
-5. Ejecuta:
+5. Run:
 
    ```bash
    npm run typecheck
    npm test
    ```
 
-6. Abre un pull request con el título `i18n: add <language>`.
+6. Open a pull request titled `i18n: add <language>`.
 
-TypeScript comprobará que no falta ninguna clave y el test de catálogos comprobará que no sobran claves, que no hay traducciones vacías y que los placeholders coinciden con el español.
+TypeScript checks that no key is missing, and the catalog test checks that no keys are extra, no translations are empty and placeholders match Spanish.
 
-## Reglas de estilo
+## Style rules
 
-- Traduce la interfaz, no los nombres propios: `Telegram`, `ntfy`, `SMTP`, `Webhook`, `Open-PhoneBot`.
-- «Destino» se traduce como «destination» en inglés; «regla» como «rule»; «registro» como «log».
-- Usa un tono directo y cercano, sin mayúsculas innecesarias.
-- Conserva el formato de los placeholders: `{count}`, `{step}`, `{total}`.
-- Los plurales usan claves separadas `...One` / `...Other`.
-- No traduzcas las claves de las variables de plantilla (`evento`, `fecha`, `ssid`…). Son parte del contrato con el renderizador nativo.
+- Translate the UI, not proper names: `Telegram`, `ntfy`, `SMTP`, `Webhook`, `Open-PhoneBot`.
+- "Destino" is translated as "destination", "regla" as "rule", "registro" as "log".
+- Use a direct, friendly tone without unnecessary capitalization.
+- Keep placeholder formatting: `{count}`, `{step}`, `{total}`.
+- Plurals use separate `...One` / `...Other` keys.
+- Do not translate template variable keys (`evento`, `fecha`, `ssid`…). They are part of the contract with the native renderer.
 
-## Textos nativos
+## Native strings
 
-La notificación del servicio, los nombres de eventos y los errores de los canales se generan en Kotlin, sin acceso a los catálogos de JavaScript. Viven en:
+The service notification, event names and channel errors are generated in Kotlin, without access to the JavaScript catalogs. They live in:
 
 ```
 modules/phonebot-core/android/src/main/java/com/blunnix/phonebot/util/NativeStrings.kt
 ```
 
-Cada texto es una entrada del enum `NativeText` con sus traducciones:
+Each string is an entry in the `NativeText` enum with its translations:
 
 ```kotlin
 STATUS_PAUSED("es" to "En pausa", "en" to "Paused"),
 ```
 
-La app envía el idioma resuelto con `PhoneBot.setLanguage(...)`; el módulo lo guarda y actualiza la notificación del servicio. Para añadir un idioma nativo, añade su código a cada entrada del enum:
+The app sends the resolved language with `PhoneBot.setLanguage(...)`; the module stores it and updates the service notification. To add a native language, add its code to every enum entry:
 
 ```kotlin
 STATUS_PAUSED("es" to "En pausa", "en" to "Paused", "fr" to "En pause"),
 ```
 
-`NativeStrings.get` usa el idioma solicitado y cae a inglés, luego a español, si falta una traducción. El test `NativeStringsTest` comprueba que todos los textos tienen español e inglés y que los placeholders `{0}` coinciden.
+`NativeStrings.get` uses the requested language and falls back to English, then Spanish, if a translation is missing. `NativeStringsTest` checks that every string has Spanish and English and that `{0}` placeholders match.
 
-Si añades un idioma nativo, amplía también `NativeLanguage` en `modules/phonebot-core/src/PhoneBotCore.types.ts`.
+If you add a language, also extend `NativeLanguage` in `modules/phonebot-core/src/PhoneBotCore.types.ts`.

@@ -4,65 +4,55 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Latest release](https://img.shields.io/github/v/release/JozefBarquero/Open-PhoneBot)](https://github.com/JozefBarquero/Open-PhoneBot/releases)
 
-Convierte eventos de tu Android (batería, cargador, Wi-Fi, arranque y notificaciones de otras apps) en mensajes enviados a **Telegram**, **ntfy**, **correo SMTP** o un **webhook**.
+Turns Android events (battery, charger, Wi-Fi, boot and notifications from other apps) into messages sent to **Telegram**, **ntfy**, **SMTP email** or a **webhook**.
 
-Toda la vigilancia y el envío ocurren en el teléfono. No hay servidores de Open-PhoneBot en medio y los avisos viajan solo a los destinos que tú configuras.
+Monitoring and delivery run on the phone. There are no Open-PhoneBot servers in between, and messages only go to the destinations you configure.
 
-- App Expo SDK 58 (React Native 0.88, New Architecture) para la interfaz.
-- Núcleo Kotlin propio (módulo Expo local) para detección, renderizado, envío, reintentos y registro.
-- El envío sigue funcionando con la app cerrada y el proceso en segundo plano.
+- Expo SDK 58 app (React Native 0.88, New Architecture) for the UI.
+- Local Kotlin native module for detection, template rendering, delivery, retries and logging.
+- Delivery keeps working with the app closed and the process in the background.
 
----
+## Download
 
-## Descargar
+Get the latest APK from [GitHub Releases](https://github.com/JozefBarquero/Open-PhoneBot/releases). The app is Android-only; allow "install unknown apps" the first time.
 
-Descarga el APK más reciente desde [GitHub Releases](https://github.com/JozefBarquero/Open-PhoneBot/releases). Es una app Android, por lo que tendrás que permitir «instalar apps desconocidas» la primera vez.
+After installing, check the Android 13+ restricted settings notice under [Permissions and why](#permissions-and-why).
 
-Tras instalarla, revisa el aviso de Android 13+ sobre los ajustes restringidos en [Permisos y por qué](#permisos-y-por-qué).
+## Features
 
----
-
-## Qué hace
-
-| Disparador | Ejemplo de uso |
+| Trigger | Example use |
 |---|---|
-| Batería baja (15 % o 30 %) | Avisarte cuando el móvil de un familiar se queda sin batería |
-| Batería completa | Avisar de que ya puedes desconectar el cargador |
-| Cargador conectado / desconectado | Registrar cuándo se enchufa el teléfono |
-| Conexión / desconexión de una Wi-Fi concreta | Saber cuándo alguien llega o sale de casa |
-| Notificación de una app | Reenviar avisos de WhatsApp, Telegram o tu app de domótica |
-| Arranque del dispositivo | Confirmar que el teléfono volvió a encenderse |
+| Low battery (15% or 30%) | Get notified when a family member's phone is running out of battery |
+| Battery full | Know when you can unplug the charger |
+| Charger connected / disconnected | Log when the phone is plugged in |
+| Specific Wi-Fi connected / disconnected | Know when someone arrives or leaves home |
+| Notification from an app | Forward alerts from WhatsApp, Telegram or your home automation app |
+| Device boot | Confirm the phone turned on again |
 
-Cada regla combina un disparador con una **plantilla** (`{{evento}}`, `{{nivel_bateria}}`, `{{ssid}}`, `{{app_name}}`…) y uno o varios destinos.
+Each rule combines a trigger with a **template** (`{{evento}}`, `{{nivel_bateria}}`, `{{ssid}}`, `{{app_name}}`…) and one or more destinations.
 
-**Fuera de alcance por diseño:** lectura de SMS, registro de llamadas, servicio de accesibilidad y `QUERY_ALL_PACKAGES`.
+**Out of scope by design:** reading SMS, call logs, accessibility services and `QUERY_ALL_PACKAGES`.
 
----
+## Languages
 
-## Idiomas
+The UI and service notification are available in **Spanish** and **English**. The app follows the system language and falls back to English when the device uses an untranslated language. You can change it in **Settings → Language** or during onboarding.
 
-La interfaz y la notificación del servicio están disponibles en **español** e **inglés**. La app sigue el idioma del sistema y usa inglés si el dispositivo está en un idioma que aún no está traducido. Puedes cambiarlo en **Ajustes → Idioma** o durante la configuración inicial.
+Want to add a language? Follow the [translation guide](docs/traducciones.md).
 
-¿Quieres añadir tu idioma? Sigue la [guía de traducciones](docs/traducciones.md). Hay que copiar el catálogo de JavaScript, traducir los valores, añadir el idioma a los textos nativos y abrir un pull request.
+## Requirements
 
----
-
-## Requisitos
-
-| Herramienta | Versión |
+| Tool | Version |
 |---|---|
-| Node.js | 22.13 o superior |
-| JDK | 17 o 21 |
-| Android SDK | platform 37, build-tools 37.0.0, NDK 27.1.12297006 |
-| Dispositivo / emulador | Android 7.0 (API 24) o superior, arm64 recomendado |
+| Node.js | 22.13 or later (Expo SDK 58 supported release lines) |
+| JDK | 17 or 21 |
+| Android SDK | platform 37.0, build-tools 37.0.0, NDK 27.1.12297006 |
+| Device / emulator | Android 7.0 (API 24) or later, arm64 recommended |
 
-La app usa un módulo nativo propio: **no funciona en Expo Go**. Necesitas un development build o instalar el APK publicado en GitHub Releases.
+The app uses its own native module, so it **does not run in Expo Go**. Use a development build or install the APK published on GitHub Releases.
 
----
+## Development setup
 
-## Instalación
-
-Clona el repositorio e instala las dependencias:
+Clone the repository and install dependencies:
 
 ```bash
 git clone https://github.com/JozefBarquero/Open-PhoneBot.git
@@ -70,202 +60,178 @@ cd Open-PhoneBot
 npm ci
 ```
 
-Genera el proyecto Android solo si no existe `android/` (es código generado, no se edita a mano):
+Generate the Android project only if `android/` does not exist (it is generated code, not edited by hand):
 
 ```bash
 npx expo prebuild --platform android
 ```
 
-Crea `android/local.properties` con la ruta de tu SDK si Gradle no la encuentra:
+If Gradle cannot find your SDK, create `android/local.properties`:
 
 ```properties
-sdk.dir=/ruta/a/Android/Sdk
+sdk.dir=/path/to/Android/Sdk
 ```
 
-Compila e instala en un dispositivo conectado:
+Build, install and start Metro on a connected device:
 
 ```bash
 npx expo run:android
 ```
 
-También puedes arrancar Metro sin recompilar si ya tienes el APK instalado:
+For JS/TS-only changes on an already installed development build:
 
 ```bash
 npx expo start --dev-client
 ```
 
----
+To build a locally signed release APK you need the project keystore and `secrets/keystore.properties` (not versioned):
 
-## Configuración de destinos
+```bash
+bash scripts/build-release-apk.sh
+```
+
+The signing, publishing and verification process is documented in [`docs/firma-y-release.md`](docs/firma-y-release.md).
+
+## Destinations
 
 ### Telegram
 
-1. Habla con [@BotFather](https://t.me/BotFather), envía `/newbot` y guarda el **token**.
-2. Escríbele algo a tu bot; después abre [@userinfobot](https://t.me/userinfobot) para obtener tu **chat ID**, o usa `https://api.telegram.org/bot<TU_TOKEN>/getUpdates`.
-3. En la app: **Destinos → Nuevo → Telegram**, pega el chat ID y el token, y pulsa **Enviar prueba**.
+1. Talk to [@BotFather](https://t.me/BotFather), send `/newbot` and save the **token**.
+2. Message your bot, then open [@userinfobot](https://t.me/userinfobot) to get your **chat ID**, or use `https://api.telegram.org/bot<YOUR_TOKEN>/getUpdates`.
+3. In the app: **Destinations → New → Telegram**, paste the chat ID and token, then tap **Send test**.
 
-El token se guarda cifrado con el Keystore de Android y no se vuelve a mostrar. Si el destino usa HTML, la app escapa el texto para que la plantilla no rompa el mensaje.
+The token is stored encrypted with the Android Keystore and never shown again. In HTML mode the app escapes the text so templates cannot break message parsing.
 
 ### ntfy
 
-1. Usa `https://ntfy.sh` o tu servidor propio.
-2. Elige un **tema** (canal) y suscríbete desde la app de ntfy o con `curl -s https://ntfy.sh/TU_TEMA/json`.
-3. En la app: **Destinos → Nuevo → ntfy**, indica servidor y tema. El token es opcional.
+1. Use `https://ntfy.sh` or your own server.
+2. Pick a **topic** (channel) and subscribe from the ntfy app or with `curl -s https://ntfy.sh/YOUR_TOPIC/json`.
+3. In the app: **Destinations → New → ntfy**, set the server and topic. The token is optional.
 
-Prueba rápida desde el ordenador:
+Quick test from a computer:
 
 ```bash
-curl -d "Hola desde Open-PhoneBot" https://ntfy.sh/TU_TEMA
+curl -d "Hello from Open-PhoneBot" https://ntfy.sh/YOUR_TOPIC
 ```
 
-### Correo (SMTP)
+### Email (SMTP)
 
-1. Usa una **contraseña de aplicación**, no la contraseña normal de tu cuenta.
-2. Datos habituales: host `smtp.tuservidor.com`, puerto `587` con STARTTLS (o `465` con SSL), usuario y remitente.
-3. En la app: **Destinos → Nuevo → Correo (SMTP)**, completa los campos y envía una prueba.
+1. Use an **app password**, not your regular account password.
+2. Typical values: host `smtp.example.com`, port `587` with STARTTLS (or `465` with SSL), username and sender.
+3. In the app: **Destinations → New → Email (SMTP)**, fill in the fields and send a test.
 
-Los destinatarios se separan con comas. El asunto admite variables (`{{evento}}`).
+Separate multiple recipients with commas. The subject supports template variables (`{{evento}}`).
 
 ### Webhook
 
-1. Crea un endpoint que acepte `POST` (Discord, Slack, Home Assistant, n8n…).
-2. En la app elige el preset: **Texto**, **Discord** (`{"content": …}`) o **Slack** (`{"text": …}`).
-3. Si el endpoint pide autenticación, escribe la cabecera completa en **Cabecera Authorization** (`Bearer …`, `Basic …`…).
+1. Create an endpoint that accepts `POST` or `PUT` (Discord, Slack, Home Assistant, n8n…).
+2. In the app choose the preset: **Text**, **Discord** (`{"content": …}`) or **Slack** (`{"text": …}`).
+3. If the endpoint requires authentication, enter the full header in **Authorization header** (`Bearer …`, `Basic …`…).
 
-La app exige `https://` para ntfy y webhooks. Si usas un servidor autoalojado, configúralo con TLS.
+The app requires `https://` for ntfy and webhooks. Self-hosted servers must use TLS.
 
----
+## Permissions and why
 
-## Permisos y por qué
-
-| Permiso | Uso | Qué pasa si falta |
+| Permission | Use | What happens if it is missing |
 |---|---|---|
-| Notificaciones (`POST_NOTIFICATIONS`) | Notificación persistente del servicio | El servicio funciona, pero no ves su estado |
-| Acceso a notificaciones | Reenviar avisos de otras apps | El disparador de notificaciones no recibe nada |
-| Exclusión de optimización de batería | Evitar que Android duerma el proceso | Se pierden eventos cuando el sistema entra en Doze |
-| Wi-Fi cercano (`NEARBY_WIFI_DEVICES`) | Leer el SSID | Las reglas de Wi-Fi no pueden evaluarse |
-| Arranque (`RECEIVE_BOOT_COMPLETED`) | Reiniciar el monitoreo tras un reinicio | Hay que abrir la app después de reiniciar |
+| Notifications (`POST_NOTIFICATIONS`) | Persistent service notification | The service runs, but you cannot see its status |
+| Notification access | Forward notifications from other apps | The notification trigger receives nothing |
+| Battery settings (manual) | Opens the battery optimization screen so you can disable the restriction | Events are lost when the system enters Doze |
+| Nearby Wi-Fi (`NEARBY_WIFI_DEVICES`) | Read the SSID | Wi-Fi rules cannot be evaluated |
+| Boot (`RECEIVE_BOOT_COMPLETED`) | Restart monitoring after a reboot | The app must be opened after rebooting |
 
-Si instalaste el APK manualmente, Android 13+ bloquea el acceso a notificaciones: **Ajustes → Apps → Open-PhoneBot → ⋮ → Permitir ajustes restringidos**.
+If you installed the APK manually, Android 13+ blocks notification access: **Settings → Apps → Open-PhoneBot → ⋮ → Allow restricted settings**.
 
-La app incluye una guía por fabricante (Xiaomi, Samsung, Huawei, OPPO/Realme, Vivo) en **Ajustes → Batería por fabricante**. En MIUI, One UI o ColorOS la exclusión de batería por sí sola no basta.
+The app includes per-manufacturer guidance (Xiaomi, Samsung, Huawei, OPPO/Realme, Vivo and stock Android) in **Settings → Battery by manufacturer**. On MIUI, One UI or ColorOS, disabling battery optimization alone is not enough.
 
----
+Full permission details are in [`docs/privacidad.md`](docs/privacidad.md).
 
-## Cómo funciona
+## How it works
 
 ```
 Broadcast / NotificationListenerService
         │
         ▼
-TriggerMatcher (umbral, SSID, filtros, cooldown, horas silenciosas)
+TriggerMatcher (threshold, SSID, filters, cooldown, quiet hours)
         │
         ▼
-TemplateRenderer ({{variables}})  ──►  outbox SQLite
+TemplateRenderer ({{variables}})  ──►  SQLite outbox
         │
         ▼
 DispatchEngine ──► Telegram / ntfy / SMTP / webhook
         │
-        ├─ éxito ──► delivery_log
-        └─ fallo ──► WorkManager (30 s → 2 min → 10 min → 30 min → 2 h → 6 h)
+        ├─ success ──► delivery_log
+        └─ failure ──► WorkManager (30 s → 2 min → 10 min → 30 min → 2 h → 6 h)
 ```
 
-- **La configuración vive en Kotlin** (SQLite + `EncryptedSharedPreferences`). La UI lee un snapshot y cada cambio lo escribe el módulo; Zustand solo lo cachea.
-- **La outbox se escribe antes del primer intento**, así que un cierre forzado no pierde el mensaje: el worker lo reintenta.
-- **Las plantillas se renderizan en Kotlin**. `shared/template-fixtures.json` alimenta los tests de Jest y de JUnit, de modo que el preview de la app y el envío real no pueden divergir sin romper el build.
-- **Los secretos no vuelven a JS**: el módulo solo expone `hasSecret`.
+- **Configuration lives in Kotlin** (SQLite with encrypted sensitive columns + a dedicated credential store encrypted with AES-256-GCM using the Android Keystore). The UI reads a snapshot and every mutation is written by the module; Zustand only caches it.
+- **The outbox is written before the first attempt**, so a forced close does not lose the message: the worker retries it.
+- **Templates are rendered in Kotlin**. `shared/template-fixtures.json` feeds both Jest and JUnit tests, so the app preview and real delivery cannot diverge without breaking the build.
+- **Secrets never return to JS**: the module only exposes `hasSecret`.
 
-### Estructura
+### Layout
 
 ```
-src/app/                 rutas de Expo Router (pantallas)
-src/core/                stores, hooks, tema, formato, acceso al módulo
-src/features/            reglas, destinos, plantillas, logs, onboarding
-src/i18n/                catálogos de idioma y hook de traducción
-modules/phonebot-core/   módulo Expo local
-  android/               Kotlin: db, config, engine, channels, service, triggers
-  src/                   contrato TypeScript del módulo
-shared/                  fixtures compartidos TS ↔ Kotlin
-docs/                    API, privacidad, pruebas
+src/app/                 Expo Router routes (screens)
+src/core/                stores, hooks, theme, formatting, module access
+src/features/            rules, destinations, templates, logs, onboarding
+src/i18n/                language catalogs and translation hook
+modules/phonebot-core/   local Expo module
+  android/               Kotlin: config, crypto, db, engine, channels, runtime, service, triggers
+  src/                   TypeScript module contract
+shared/                  TS ↔ Kotlin fixtures
+docs/                    API, privacy, signing, translations, device tests
 ```
 
-La API del módulo está documentada en [`docs/modulo-nativo.md`](docs/modulo-nativo.md).
-
----
+The module API is documented in [`docs/modulo-nativo.md`](docs/modulo-nativo.md).
 
 ## Tests
+
+```bash
+bash scripts/verify.sh
+```
+
+The script runs the security configuration check, static scan, OSV audit of Gradle dependencies, typecheck, lint, Jest and the Kotlin JVM tests. It requires a generated `android/` project and network access for the OSV audit.
+
+Individual checks:
 
 ```bash
 npm run typecheck
 npm run lint
 npm test
 
-# Tests nativos (JVM, sin emulador)
+# Native tests (JVM, no emulator)
 cd android && ./gradlew :phonebot-core:testDebugUnitTest
 ```
 
-Los tests nativos cubren la histeresis de batería, el matcher de Wi-Fi y notificaciones, las horas silenciosas, el cooldown, la política de reintentos y los cuatro canales contra un `MockWebServer` real.
+Native tests cover battery hysteresis, the Wi-Fi and notification matcher, quiet hours, cooldown, the retry policy, the HTTP channels against a real `MockWebServer`, redirect handling and SMTP TLS settings.
 
-La comprobación en dispositivo (eventos reales, Doze, app matada) está en [`docs/pruebas-en-dispositivo.md`](docs/pruebas-en-dispositivo.md).
+The on-device checklist (real events, Doze, force-closed app) is in [`docs/pruebas-en-dispositivo.md`](docs/pruebas-en-dispositivo.md).
 
----
+## Privacy
 
-## Compilar e instalar
+The app has no servers, accounts or analytics of its own. Events are read on the device and sent only to the destinations you configure. The history keeps a redacted 200-character preview and stores the full message encrypted so it can be retried; you can clear it in **Settings → Advanced**.
 
-### En local
+Full policy in [`docs/privacidad.md`](docs/privacidad.md).
 
-Con un dispositivo o emulador conectado:
+## Troubleshooting
 
-```bash
-npx expo run:android            # compila, instala y arranca Metro
-npx expo run:android --device   # elegir dispositivo
-```
+**Notifications stop arriving.** Check **Settings → Battery by manufacturer** and confirm the dashboard shows the service as **Running**. On MIUI, block the app card in Recents.
 
-Si ya tienes el development build instalado y solo cambiaste JS/TS:
+**"Missing token" even though I saved it.** Secrets are saved when you press Save; if you changed destination afterwards, re-enter it. You can verify with **Send test**.
 
-```bash
-npx expo start --dev-client
-```
+**The webhook does not arrive.** Check that the URL starts with `https://` and that the server is reachable from the phone.
 
-Para generar un APK de release firmado en local necesitas el keystore del proyecto en `secrets/` (no se versiona):
+**Notification access cannot be enabled.** Android 13+ restricts apps installed manually; enable **Allow restricted settings** in the app settings.
 
-```bash
-bash scripts/build-release-apk.sh
-adb install -r android/app/build/outputs/apk/release/app-release.apk
-```
+Something else? Open a [GitHub issue](https://github.com/JozefBarquero/Open-PhoneBot/issues).
 
-El proceso de firma, publicación y verificación está en [`docs/firma-y-release.md`](docs/firma-y-release.md).
-
----
-
-## Privacidad
-
-La app no tiene servidores propios ni analítica. Los eventos se leen en el dispositivo y se envían solo a los destinos configurados. El historial guarda una vista previa de 200 caracteres con los secretos ocultos; el mensaje completo se conserva en la base local para poder reintentar el envío. Puedes borrarlo desde **Ajustes → Avanzado**.
-
-Texto completo en [`docs/privacidad.md`](docs/privacidad.md).
-
----
-
-## Problemas frecuentes
-
-**Dejan de llegar avisos.** Revisa **Ajustes → Batería por fabricante** y comprueba que el servicio sigue «En marcha» en el panel. En MIUI bloquea la tarjeta de la app en Recientes.
-
-**«Falta el token» aunque lo guardé.** El secreto se guarda al pulsar Guardar; si cambiaste de destino después, vuelve a introducirlo. Puedes comprobarlo con **Enviar prueba**.
-
-**El webhook no llega.** Comprueba que la URL empieza por `https://` y que el servidor es accesible desde el móvil.
-
-**El acceso a notificaciones no se puede activar.** Es la restricción de Android 13+ para apps instaladas a mano; habilita «Permitir ajustes restringidos» en los ajustes de la app.
-
-¿Otro problema? Abre una [incidencia en GitHub](https://github.com/JozefBarquero/Open-PhoneBot/issues).
-
----
-
-## Autor
+## Author
 
 **Jozef Barquero** — [Blunnix.com](https://blunnix.com)
 
-## Licencia
+## License
 
-MIT © 2026 Jozef Barquero (Blunnix). Consulta [`LICENSE`](LICENSE).
+MIT © 2026 Jozef Barquero (Blunnix). See [`LICENSE`](LICENSE).
 
-Las licencias de las dependencias de terceros están en [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md).
+Third-party dependency licenses are listed in [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md).

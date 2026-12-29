@@ -2,11 +2,14 @@ package com.blunnix.phonebot
 
 import android.Manifest
 import android.app.NotificationManager
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
+import android.os.PersistableBundle
 import android.os.PowerManager
 import android.provider.Settings
 import com.blunnix.phonebot.config.ConfigRepository
@@ -236,6 +239,21 @@ class PhoneBotCoreModule : Module() {
       val db = PhoneBotDatabase.get(context).writableDatabase
       LogDao.clear(db)
       OutboxDao.clearFinished(db)
+    }
+
+    /* ---------------------------------------------------------------- */
+    /* Clipboard                                                        */
+    /* ---------------------------------------------------------------- */
+
+    AsyncFunction("copySensitiveText") { text: String ->
+      val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+      val clip = ClipData.newPlainText("Open-PhoneBot", text)
+      clip.description.setExtras(
+        PersistableBundle().apply {
+          putBoolean("android.content.extra.IS_SENSITIVE", true)
+        }
+      )
+      clipboard.setPrimaryClip(clip)
     }
   }
 

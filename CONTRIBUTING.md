@@ -1,49 +1,54 @@
-# Cómo contribuir
+# Contributing
 
-Gracias por querer mejorar Open-PhoneBot.
+Thanks for wanting to improve Open-PhoneBot.
 
-## Antes de empezar
+## Before you start
 
-- La app es **solo Android**. No se aceptan cambios para iOS o web.
-- El proyecto usa Expo SDK 58, React Native 0.88 y un módulo nativo propio en Kotlin.
-- La app **no funciona en Expo Go**: necesitas un development build.
-- No envíes tokens, contraseñas, keystores ni datos personales en issues, logs o capturas.
+- The app is **Android-only**. Changes for iOS or web are not accepted.
+- The project uses Expo SDK 58 (React Native 0.88) and its own Kotlin native module.
+- The app **does not run in Expo Go**: you need a development build.
+- Do not post tokens, passwords, keystores or personal data in issues, logs or screenshots.
 
-## Preparar el entorno
+## Set up the environment
 
 ```bash
 git clone https://github.com/JozefBarquero/Open-PhoneBot.git
 cd Open-PhoneBot
 npm ci
+```
+
+Generate `android/` only if it does not exist (it is generated code, not edited by hand):
+
+```bash
 npx expo prebuild --platform android
 ```
 
-Requisitos completos en el [README](README.md#requisitos).
+Full requirements in the [README](README.md#requirements).
 
-## Comprobar los cambios
+## Check your changes
 
-Antes de abrir un pull request, ejecuta:
+Before opening a pull request, run:
 
 ```bash
 bash scripts/verify.sh
 ```
 
-El script pasa TypeScript, ESLint, Jest y los tests JVM del módulo Kotlin. Si tocaste código nativo, prueba también en un dispositivo real los eventos que hayas modificado.
+The script runs `security:check`, `security:scan`, the OSV audit of Gradle dependencies, TypeScript, ESLint, Jest and the Kotlin module JVM tests. It requires a generated `android/` project and network access for OSV. If you touched native code, also test the modified events on a real device.
 
-## Estilo
+## Style
 
-- TypeScript estricto, sin `any` innecesarios.
-- Componentes de React Native Paper y tokens del tema (`src/core/theme`), sin colores sueltos.
-- Los textos de la interfaz viven en `src/i18n/locales/`, nunca hardcodeados en pantallas o componentes. Para añadir un idioma, sigue la [guía de traducciones](docs/traducciones.md).
-- La lógica de configuración vive en Kotlin; la UI no debe duplicarla.
-- No añadas dependencias si Expo o el núcleo nativo ya resuelven el problema.
+- Strict TypeScript, no unnecessary `any`.
+- React Native Paper components and theme tokens (`src/core/theme`), no hardcoded colors.
+- UI strings live in `src/i18n/locales/`, never hardcoded in screens or components. To add a language, follow the [translation guide](docs/traducciones.md).
+- Configuration logic lives in Kotlin; the UI must not duplicate it.
+- Do not add dependencies if Expo or the native core already solve the problem.
 
 ## Pull requests
 
-1. Abre una rama descriptiva (`fix/...`, `feat/...`).
-2. Explica el problema y la solución.
-3. Incluye pruebas cuando cambie la lógica.
-4. Mantén el cambio acotado; evita refactors no relacionados.
-5. Asegúrate de que `scripts/verify.sh` termina en verde.
+1. Open a descriptive branch (`fix/...`, `feat/...`).
+2. Explain the problem and the solution.
+3. Include tests when logic changes.
+4. Keep the change focused; avoid unrelated refactors.
+5. Make sure `scripts/verify.sh` finishes green.
 
-Al enviar una contribución aceptas que se publique bajo la licencia MIT del proyecto.
+By submitting a contribution you agree that it is published under the project's MIT license.

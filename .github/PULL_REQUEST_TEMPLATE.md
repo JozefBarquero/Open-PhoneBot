@@ -1,14 +1,14 @@
-## Qué cambia
+## What changes
 
-<!-- Describe el problema y la solución. -->
+<!-- Describe the problem and the solution. -->
 
-## Cómo probarlo
+## How to test
 
-<!-- Pasos para verificar el cambio. -->
+<!-- Steps to verify the change. -->
 
 ## Checklist
 
-- [ ] `bash scripts/verify.sh` termina en verde.
-- [ ] El cambio es solo para Android.
-- [ ] No incluyo secretos, keystores ni datos personales.
-- [ ] He actualizado la documentación si hacía falta.
+- [ ] `bash scripts/verify.sh` passes.
+- [ ] The change is Android-only.
+- [ ] I did not include secrets, keystores or personal data.
+- [ ] I updated the documentation if needed.

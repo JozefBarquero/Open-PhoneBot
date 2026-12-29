@@ -468,6 +468,9 @@ export function TargetForm({ target }: TargetFormProps) {
                 onChangeText={field.onChange}
                 secureTextEntry
                 autoCapitalize="none"
+                autoCorrect={false}
+                autoComplete="off"
+                importantForAutofill="no"
                 helper={
                   target?.hasSecret
                     ? t('targets.form.credential.existing')

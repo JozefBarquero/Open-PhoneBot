@@ -7,6 +7,12 @@ cd "$(dirname "$0")/.."
 echo "== Security configuration =="
 npm run security:check
 
+echo "== Static security scan =="
+npm run security:scan
+
+echo "== Gradle dependencies =="
+npm run deps:check
+
 echo "== TypeScript =="
 npm run typecheck
 

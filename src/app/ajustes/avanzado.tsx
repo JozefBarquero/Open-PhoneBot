@@ -1,5 +1,4 @@
 import * as Application from 'expo-application';
-import * as Clipboard from 'expo-clipboard';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Button, Snackbar, Text, useTheme } from 'react-native-paper';
@@ -26,7 +25,7 @@ export default function AdvancedScreen() {
     try {
       const snapshot = await PhoneBot.getConfig();
       const safe = sanitizeConfigSnapshot(snapshot);
-      await Clipboard.setStringAsync(JSON.stringify(safe, null, 2));
+      await PhoneBot.copySensitiveText(JSON.stringify(safe, null, 2));
       setSnackbar(t('advanced.exportSuccess'));
     } catch (cause) {
       setSnackbar(cause instanceof Error ? cause.message : t('advanced.exportError'));

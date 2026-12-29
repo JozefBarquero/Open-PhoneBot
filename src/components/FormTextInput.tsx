@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
-import type { KeyboardTypeOptions } from 'react-native';
+import type { KeyboardTypeOptions, TextInputProps } from 'react-native';
 import { Text, TextInput, useTheme } from 'react-native-paper';
 
 import { useTranslation } from '@/i18n/useTranslation';
@@ -17,6 +17,9 @@ type FormTextInputProps = {
   keyboardType?: KeyboardTypeOptions;
   autoCapitalize?: 'none' | 'sentences' | 'words' | 'characters';
   autoCorrect?: boolean;
+  autoComplete?: TextInputProps['autoComplete'];
+  importantForAutofill?: TextInputProps['importantForAutofill'];
+  textContentType?: TextInputProps['textContentType'];
   secureTextEntry?: boolean;
   maxLength?: number;
   right?: ReactNode;
@@ -34,6 +37,9 @@ export function FormTextInput({
   keyboardType,
   autoCapitalize,
   autoCorrect,
+  autoComplete,
+  importantForAutofill,
+  textContentType,
   secureTextEntry,
   maxLength,
   right,
@@ -56,6 +62,9 @@ export function FormTextInput({
         keyboardType={keyboardType}
         autoCapitalize={autoCapitalize}
         autoCorrect={autoCorrect}
+        autoComplete={autoComplete}
+        importantForAutofill={importantForAutofill}
+        textContentType={textContentType}
         secureTextEntry={secureTextEntry}
         maxLength={maxLength}
         right={right}

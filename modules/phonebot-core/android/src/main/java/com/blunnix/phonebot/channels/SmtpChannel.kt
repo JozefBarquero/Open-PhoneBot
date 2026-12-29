@@ -10,6 +10,7 @@ import com.blunnix.phonebot.util.redactSecrets
 import com.blunnix.phonebot.util.truncate
 import java.util.Properties
 import javax.mail.AuthenticationFailedException
+import javax.net.ssl.SSLSocketFactory
 import javax.mail.Authenticator
 import javax.mail.Message
 import javax.mail.MessagingException
@@ -84,10 +85,15 @@ class SmtpChannel(private val language: String = "es") : Channel {
       Transport.send(mime)
       ChannelResult.success(startedAt, null)
     } catch (exception: AuthenticationFailedException) {
+      val detail = exception.message?.redactSecrets()?.take(180)
+      val message = listOfNotNull(
+        NativeStrings.get(language, NativeText.SMTP_AUTH_FAILED),
+        detail?.takeIf { it.isNotBlank() }
+      ).joinToString(" ")
       ChannelResult.failure(
         startedAt,
         "smtp_auth_failed",
-        NativeStrings.get(language, NativeText.SMTP_AUTH_FAILED),
+        message,
         retryable = false
       )
     } catch (exception: SendFailedException) {
@@ -130,6 +136,8 @@ class SmtpChannel(private val language: String = "es") : Channel {
       // this property is enabled, which would allow a MITM with any valid
       // certificate for another domain.
       put("mail.smtp.ssl.checkserveridentity", "true")
+      // Only list protocols supported by this device (TLSv1.3 is API 29+).
+      put("mail.smtp.ssl.protocols", tlsProtocols())
 
       if (security.equals("ssl", ignoreCase = true)) {
         put("mail.smtp.ssl.enable", "true")
@@ -138,4 +146,15 @@ class SmtpChannel(private val language: String = "es") : Channel {
         put("mail.smtp.starttls.required", "true")
       }
     }
+
+  companion object {
+    internal fun tlsProtocols(
+      supported: Set<String> = SSLSocketFactory.getDefault().supportedProtocols.toSet()
+    ): String {
+      val protocols = listOf("TLSv1.2", "TLSv1.3")
+        .filter { it in supported }
+        .joinToString(" ")
+      return protocols.ifBlank { "TLSv1.2" }
+    }
+  }
 }

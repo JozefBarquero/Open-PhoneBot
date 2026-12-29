@@ -35,7 +35,16 @@ import org.json.JSONObject
  */
 object DispatchEngine {
 
-  fun handleEvent(context: Context, event: TriggerEvent) {
+  private const val STALE_SENDING_MS = 15 * 60 * 1000L
+
+  /** Serializes rule matching/enqueue so cooldown and armed checks are atomic. */
+  private val matchLock = Any()
+
+  fun handleEvent(context: Context, event: TriggerEvent) = synchronized(matchLock) {
+    handleEventLocked(context, event)
+  }
+
+  private fun handleEventLocked(context: Context, event: TriggerEvent) {
     if (RuntimeState.isPaused(context)) {
       return
     }
@@ -82,6 +91,7 @@ object DispatchEngine {
 
   fun drain(context: Context) {
     val db = PhoneBotDatabase.get(context).writableDatabase
+    OutboxDao.recoverStaleSending(db, Time.now() - STALE_SENDING_MS)
     val due = OutboxDao.pendingDue(db, Time.now(), limit = 20)
     for (record in due) {
       dispatchOutbox(context, record.id)
@@ -91,7 +101,7 @@ object DispatchEngine {
   fun dispatchOutbox(context: Context, outboxId: String): SendResult? {
     val db = PhoneBotDatabase.get(context).writableDatabase
     val record = OutboxDao.findById(db, outboxId) ?: return null
-    if (record.status != DeliveryStatus.PENDING) {
+    if (!OutboxDao.claimForSending(db, outboxId, Time.now())) {
       return null
     }
     val language = RuntimeState.language(context)
@@ -124,8 +134,6 @@ object DispatchEngine {
       title = Json.string(payload, "title"),
       body = Json.string(payload, "body")
     )
-
-    OutboxDao.markSending(db, outboxId)
 
     val channel = ChannelFactory.forTarget(target, language)
     val result = if (channel == null) {

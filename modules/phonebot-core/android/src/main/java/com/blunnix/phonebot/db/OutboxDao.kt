@@ -37,7 +37,27 @@ object OutboxDao {
       limit
     )
 
-  fun markSending(db: SQLiteDatabase, id: String) = setStatus(db, id, DeliveryStatus.SENDING)
+  /** Atomically claims a due pending row; only one caller can win the update. */
+  fun claimForSending(db: SQLiteDatabase, id: String, now: Long): Boolean {
+    val values = ContentValues().apply { put("status", DeliveryStatus.SENDING) }
+    return db.update(
+      "outbox",
+      values,
+      "id = ? AND status = ? AND next_attempt_at <= ?",
+      arrayOf(id, DeliveryStatus.PENDING, now.toString())
+    ) == 1
+  }
+
+  /** Requeues rows left in `sending` after a crash or process death. */
+  fun recoverStaleSending(db: SQLiteDatabase, olderThan: Long): Int {
+    val values = ContentValues().apply { put("status", DeliveryStatus.PENDING) }
+    return db.update(
+      "outbox",
+      values,
+      "status = ? AND next_attempt_at <= ?",
+      arrayOf(DeliveryStatus.SENDING, olderThan.toString())
+    )
+  }
 
   fun markSent(db: SQLiteDatabase, id: String) {
     val values = ContentValues().apply {
@@ -82,11 +102,6 @@ object OutboxDao {
         "(SELECT id FROM outbox WHERE status IN (?, ?) ORDER BY created_at DESC LIMIT ?)",
       arrayOf<Any>(DeliveryStatus.SENT, DeliveryStatus.DEAD, DeliveryStatus.SENT, DeliveryStatus.DEAD, keep)
     )
-  }
-
-  private fun setStatus(db: SQLiteDatabase, id: String, status: String) {
-    val values = ContentValues().apply { put("status", status) }
-    db.update("outbox", values, "id = ?", arrayOf(id))
   }
 
   private fun query(

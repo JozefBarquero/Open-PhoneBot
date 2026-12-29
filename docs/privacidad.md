@@ -1,80 +1,86 @@
-# Política de privacidad de Open-PhoneBot
+# Privacy Policy for Open-PhoneBot
 
-**Última actualización:** 12 de diciembre de 2026
+**Last updated:** December 29, 2026
 
-Open-PhoneBot es una aplicación de código abierto que reenvía eventos de tu teléfono Android a destinos que tú eliges. Esta política describe qué datos trata la app y qué hace con ellos.
+Open-PhoneBot is an open-source application that forwards events from your Android phone to destinations you choose. This policy describes what data the app processes and what it does with it.
 
-## Resumen
+## Summary
 
-- La app **no tiene servidores propios**, ni cuentas, ni analítica, ni publicidad.
-- Los datos se leen y se procesan **en tu dispositivo**.
-- Los mensajes se envían **solo** a los destinos que tú configuras (Telegram, ntfy, SMTP o webhook).
-- Las credenciales se guardan **cifradas** con el Keystore de Android y nunca se muestran de vuelta.
+- The app **has no servers of its own**, no accounts, no analytics and no advertising.
+- Data is read and processed **on your device**.
+- Messages are sent **only** to the destinations you configure (Telegram, ntfy, SMTP or webhook).
+- Credentials are stored **encrypted** with the Android Keystore and never shown back.
 
-## Qué datos trata la app
+## What data the app processes
 
-Solo cuando tú activas una regla para ello:
+Only when you enable a rule for it:
 
-| Dato | Origen | Uso |
+| Data | Source | Use |
 |---|---|---|
-| Nivel de batería y estado de carga | Sistema Android | Disparadores de batería |
-| Conexión y desconexión del cargador | Sistema Android | Disparadores de cargador |
-| Nombre de la red Wi-Fi (SSID) | Sistema Android | Disparadores de Wi-Fi |
-| Arranque del dispositivo | Sistema Android | Disparador de arranque |
-| Título y texto de notificaciones | `NotificationListenerService`, solo de las apps que elijas | Disparador de notificaciones |
-| Fabricante y modelo del dispositivo | Sistema Android | Variable `{{dispositivo}}` y guía de batería |
-| Fecha y hora | Reloj del dispositivo | Variables `{{fecha}}` y `{{hora}}` |
+| Battery level and charging state | Android system | Battery triggers |
+| Charger connected and disconnected | Android system | Charger triggers |
+| Wi-Fi network name (SSID) | Android system | Wi-Fi triggers |
+| Device boot | Android system | Boot trigger |
+| Notification title and text | `NotificationListenerService`; the system delivers all of them and the app immediately discards those from apps you did not select | Notification trigger |
+| Device manufacturer and model | Android system | `{{dispositivo}}` variable and per-manufacturer battery guide |
+| Date and time | Device clock | `{{fecha}}` and `{{hora}}` variables |
 
-La app **no** lee SMS, **no** accede al registro de llamadas, **no** usa el servicio de accesibilidad y **no** solicita `QUERY_ALL_PACKAGES`. El selector de apps solo ve las aplicaciones con icono en el lanzador, gracias a una consulta acotada en el manifiesto.
+The app **does not** read SMS, **does not** access the call log, **does not** use the accessibility service and **does not** request `QUERY_ALL_PACKAGES`. The app selector only sees launchable apps with an icon, thanks to a scoped manifest query.
 
-## Dónde se guardan los datos
+## Where data is stored
 
-Todo se guarda **localmente** en el teléfono:
+Everything is stored **locally** on the phone. Android automatic backup is disabled for this app:
 
-- **Configuración** (reglas, destinos, plantillas) en una base de datos SQLite privada de la app. Los campos sensibles se cifran con una clave del Keystore de Android.
-- **Credenciales** (token de Telegram, contraseña SMTP, cabecera de autorización) en `EncryptedSharedPreferences`, cifradas con una clave del Keystore de Android.
-- **Registro de entregas**: hasta 500 registros. Cada uno guarda el mensaje completo renderizado, cifrado, para poder reintentar el envío, y una vista previa de 200 caracteres con secretos ocultos que es la que se muestra en la interfaz. Puedes borrar todo el historial desde **Ajustes → Avanzado**.
+- **Configuration** (rules, destinations, templates) in a private app SQLite database. Sensitive columns are encrypted with an Android Keystore key.
+- **Credentials** (Telegram token, SMTP password, authorization header) in the app's own preference store encrypted with AES-256-GCM and an Android Keystore key.
+- **Delivery log**: up to 500 entries. Each stores the full rendered message, encrypted, so delivery can be retried, plus a 200-character preview with secrets redacted that is shown in the UI. You can clear the entire log in **Settings → Advanced**.
 
-No se envía nada a Open-PhoneBot ni a terceros distintos de los destinos que configures.
+Nothing is sent to Open-PhoneBot or to third parties other than the destinations you configure.
 
-## A dónde viajan los datos
+## Where data travels
 
-Cuando una regla se ejecuta, el mensaje renderizado se envía al destino configurado:
+When a rule runs, the rendered message is sent to the configured destination:
 
-- **Telegram**: `api.telegram.org`. Se aplica la política de privacidad de Telegram.
-- **ntfy**: el servidor que indiques (`ntfy.sh` o uno propio). Se aplica la política de ese servidor.
-- **SMTP**: el servidor de correo que configures. Se aplica la política de tu proveedor.
-- **Webhook**: la URL que indiques. Se aplica la política del servicio receptor.
+- **Telegram**: `api.telegram.org`. Telegram's privacy policy applies.
+- **ntfy**: the server you specify (`ntfy.sh` or your own). That server's policy applies.
+- **SMTP**: the mail server you configure. Your provider's policy applies.
+- **Webhook**: the URL you specify. The receiving service's policy applies.
 
-La app exige `https://` para los destinos HTTP (ntfy y webhook). Si usas un servidor autoalojado, configúralo con TLS; el tráfico nunca viaja sin cifrar.
+The app requires `https://` for HTTP destinations (ntfy and webhook). If you use a self-hosted server, configure it with TLS; traffic never travels unencrypted.
 
-## Permisos
+## Permissions
 
-| Permiso | Para qué |
+| Permission | Purpose |
 |---|---|
-| `POST_NOTIFICATIONS` | Mostrar la notificación del servicio en la barra |
-| `BIND_NOTIFICATION_LISTENER_SERVICE` | Recibir las notificaciones de las apps elegidas |
-| `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` | Evitar que Android duerma el proceso |
-| `NEARBY_WIFI_DEVICES` / `ACCESS_FINE_LOCATION` (≤ Android 12) | Leer el SSID |
-| `RECEIVE_BOOT_COMPLETED` | Reanudar el monitoreo tras reiniciar |
-| `INTERNET` | Enviar los mensajes |
+| `POST_NOTIFICATIONS` | Show the service notification in the status bar |
+| `BIND_NOTIFICATION_LISTENER_SERVICE` | Receive notifications from the selected apps |
+| `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_SPECIAL_USE` | Keep the monitoring service in the foreground |
+| — (opens battery optimization settings; no permission requested) | Prevent Android from sleeping the process |
+| `NEARBY_WIFI_DEVICES` / `ACCESS_FINE_LOCATION` (≤ Android 12) | Read the SSID |
+| `ACCESS_WIFI_STATE` | Read the current Wi-Fi connection |
+| `RECEIVE_BOOT_COMPLETED` | Resume monitoring after a reboot |
+| `INTERNET`, `ACCESS_NETWORK_STATE` | Send messages and respect network constraints |
+| `WAKE_LOCK` | Finish background deliveries |
 
-Puedes revocar cualquier permiso desde los ajustes de Android. La app seguirá abriéndose, pero las funciones que dependen de ese permiso dejarán de funcionar.
+The release build removes optional permissions added by the Expo template (storage, overlay,
+biometrics and `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`). You can revoke any permission from
+Android settings: the app will still open, but features that depend on that permission will
+stop working.
 
-## Retención y borrado
+## Retention and deletion
 
-- Los registros se recortan automáticamente a los 500 más recientes y puedes borrarlos en cualquier momento.
-- Al desinstalar la app se eliminan la base de datos, las credenciales y el historial.
-- Borrar un destino elimina sus credenciales y los envíos pendientes que le apuntaban.
+- Logs are automatically trimmed to the 500 most recent entries and you can clear them at any time.
+- Uninstalling the app deletes the database, credentials and history.
+- Deleting a destination removes its credentials and queued deliveries pointing to it.
 
-## Menores
+## Children
 
-La app no está dirigida a menores de 13 años y no recopila datos personales de forma centralizada.
+The app is not directed at children under 13 and does not collect personal data centrally.
 
-## Cambios
+## Changes
 
-Si esta política cambia, la fecha de la cabecera se actualizará y la nueva versión se publicará con la app.
+If this policy changes, the date at the top will be updated and the new version will be published with the app.
 
-## Contacto
+## Contact
 
-El código fuente está en [github.com/JozefBarquero/Open-PhoneBot](https://github.com/JozefBarquero/Open-PhoneBot). Para cualquier duda sobre privacidad, abre una [incidencia en GitHub](https://github.com/JozefBarquero/Open-PhoneBot/issues).
+Source code is at [github.com/JozefBarquero/Open-PhoneBot](https://github.com/JozefBarquero/Open-PhoneBot). For privacy questions, open a [GitHub issue](https://github.com/JozefBarquero/Open-PhoneBot/issues).

@@ -14,7 +14,7 @@ android {
     consumerProguardFiles "consumer-rules.pro"
   }
   lintOptions {
-    abortOnError false
+    abortOnError true
   }
 
   testOptions {
@@ -41,9 +41,6 @@ dependencies {
   // Retry queue that survives process death.
   implementation "androidx.work:work-runtime-ktx:2.12.0"
 
-  // Encrypted storage for bot tokens and SMTP passwords.
-  implementation "androidx.security:security-crypto:1.1.0"
-
   // SMTP. Jakarta Mail 2.x is not reliable on Android; android-mail is the
   // maintained javax-based port.
   implementation "com.sun.mail:android-mail:1.6.8"
@@ -51,6 +48,6 @@ dependencies {
 
   testImplementation "junit:junit:4.13.2"
   // Real org.json implementation; the android.jar stubs throw in unit tests.
-  testImplementation "org.json:json:20240303"
+  testImplementation "org.json:json:20261213"
   testImplementation "com.squareup.okhttp3:mockwebserver:4.12.0"
 }

@@ -1,4 +1,4 @@
-const { withDangerousMod } = require('@expo/config-plugins');
+const { withAndroidManifest, withDangerousMod } = require('@expo/config-plugins');
 const fs = require('fs');
 const path = require('path');
 
@@ -8,6 +8,9 @@ const path = require('path');
  * - debug: Metro is served over cleartext HTTP, so the debug manifest opts in.
  * - release: cleartext stays disabled (see app.json) and optional permissions
  *   added by the Expo template or libraries are removed.
+ * - all builds: Auto Backup is disabled. The credential store is encrypted with
+ *   a non-exportable Keystore key, so restoring its ciphertext to another device
+ *   cannot work and would only discard credentials.
  */
 
 const DEBUG_MANIFEST = `<?xml version="1.0" encoding="utf-8"?>
@@ -39,6 +42,16 @@ function writeVariantManifest(projectRoot, variant, contents) {
 }
 
 module.exports = function withPhoneBotSecurity(config) {
+  config = withAndroidManifest(config, (configWithManifest) => {
+    const application = configWithManifest.modResults.manifest.application?.[0];
+    if (application) {
+      application.$['android:allowBackup'] = 'false';
+      delete application.$['android:fullBackupContent'];
+      delete application.$['android:dataExtractionRules'];
+    }
+    return configWithManifest;
+  });
+
   return withDangerousMod(config, [
     'android',
     async (configWithAndroid) => {
