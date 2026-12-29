@@ -10,7 +10,7 @@ import com.blunnix.phonebot.util.redactSecrets
 import com.blunnix.phonebot.util.truncate
 import java.util.Properties
 import javax.mail.AuthenticationFailedException
-import javax.net.ssl.SSLSocketFactory
+import javax.net.ssl.SSLContext
 import javax.mail.Authenticator
 import javax.mail.Message
 import javax.mail.MessagingException
@@ -149,7 +149,7 @@ class SmtpChannel(private val language: String = "es") : Channel {
 
   companion object {
     internal fun tlsProtocols(
-      supported: Set<String> = SSLSocketFactory.getDefault().supportedProtocols.toSet()
+      supported: Set<String> = SSLContext.getDefault().supportedSSLParameters.protocols.toSet()
     ): String {
       val protocols = listOf("TLSv1.2", "TLSv1.3")
         .filter { it in supported }
