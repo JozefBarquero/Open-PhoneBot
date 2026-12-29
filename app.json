@@ -2,7 +2,7 @@
   "expo": {
     "name": "Open-PhoneBot",
     "slug": "Open-PhoneBot",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "description": "Reenvía eventos de tu Android a Telegram, ntfy, correo o webhook.",
     "githubUrl": "https://github.com/JozefBarquero/Open-PhoneBot",
     "platforms": [
@@ -14,7 +14,7 @@
     "userInterfaceStyle": "automatic",
     "android": {
       "package": "com.blunnix.openphonebot",
-      "versionCode": 1,
+      "versionCode": 2,
       "adaptiveIcon": {
         "backgroundColor": "#1B6C6F",
         "foregroundImage": "./assets/android-icon-foreground.png",
